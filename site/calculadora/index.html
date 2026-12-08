@@ -86,6 +86,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
 .note{background:var(--c-mlc);border-radius:8px;padding:10px 12px;font-size:13px;margin-top:10px}
+.aviso{background:var(--c-mlc);border-color:var(--input-line);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.usando{font-size:12.5px;color:var(--muted);margin-top:12px}
+.link{border:0;background:none;color:var(--brand);font:inherit;font-weight:600;cursor:pointer;padding:0;text-decoration:underline}
 .mini td,.mini th{padding:5px 6px}
 .mini input,.mini select{width:100%}
 small.src{color:var(--muted);font-size:12px}
@@ -107,6 +110,10 @@ small.src{color:var(--muted);font-size:12px}
 <main>
 
 <section id="tab-produtos">
+  <div class="card aviso" id="avisoCfg" hidden>
+    <div><strong>Antes de começar, ajuste os seus valores.</strong><br><span class="hint" style="margin:0">A calculadora vem com valores de exemplo. Coloque o preço que você paga no filamento, o valor da sua hora e a margem que quer ter.</span></div>
+    <div class="row"><button class="btn primary" id="avisoAjustar">Ajustar agora</button><button class="btn" id="avisoFechar">Já ajustei</button></div>
+  </div>
   <div class="card">
     <div id="drop" tabindex="0" role="button" aria-label="Importar G-code">
       <strong>Arraste aqui o G-code (ou o .gcode.3mf) fatiado</strong><br>
@@ -138,6 +145,7 @@ small.src{color:var(--muted);font-size:12px}
 </section>
 
 <section id="tab-config" hidden>
+  <div class="card aviso" id="voltarPeca" hidden><span>A peça que você estava preenchendo foi guardada.</span><button class="btn primary" id="voltarPecaBtn">Voltar para a peça</button></div>
   <div class="card"><h2>Configurações gerais</h2><p class="hint">Preencha uma vez. Tudo é salvo automaticamente neste computador.</p><div class="grid wide" id="cfgForm"></div></div>
   <div class="card"><h2>Filamentos</h2><p class="hint">Preço que você paga por kg, com frete. O nome é usado para reconhecer o filamento do G-code (ex.: PLA, PETG).</p><div class="tablewrap"><table class="mini" id="tblFil"></table></div><button class="btn" id="addFil" style="margin-top:8px">+ Filamento</button></div>
   <div class="card"><h2>Impressoras</h2><p class="hint">Potência e preço são estimativas: para precisão, meça com uma tomada medidora de energia.</p><div class="tablewrap"><table class="mini" id="tblImp"></table></div><button class="btn" id="addImp" style="margin-top:8px">+ Impressora</button></div>
@@ -192,6 +200,7 @@ small.src{color:var(--muted);font-size:12px}
       <div>
         <div class="grid" id="prodForm"></div>
         <div class="note" id="prodNota" hidden></div>
+        <div class="usando" id="prodUsando"></div>
       </div>
       <div>
         <div class="kv" id="prodCusto"></div>
@@ -393,14 +402,23 @@ function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add
 const CANAIS = [["dir","Venda direta","ch-dir"],["mlc","ML Clássico","ch-mlc"],["mlp","ML Premium","ch-mlp"],["sh","Shopee","ch-sh"]];
 
 /* ===== Abas ===== */
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
-  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
-  document.querySelectorAll("main > section").forEach(sec => sec.hidden = sec.id !== "tab-" + b.dataset.tab);
+function irAba(nome){
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x.dataset.tab === nome));
+  document.querySelectorAll("main > section").forEach(sec => sec.hidden = sec.id !== "tab-" + nome);
   render();
-});
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => irAba(b.dataset.tab));
+
+/* ===== Valores da pessoa: aviso na primeira visita ===== */
+function cfgConferida(){ if (!S.cfgConferida){ S.cfgConferida = true; salvar(); } }
+$("#avisoAjustar").onclick = () => { cfgConferida(); irAba("config"); };
+$("#avisoFechar").onclick = () => { cfgConferida(); render(); };
+let rascunho = null;
+$("#voltarPecaBtn").onclick = () => { const r = rascunho; rascunho = null; irAba("produtos"); abrirPeca(null, r); };
 
 /* ===== Produtos ===== */
 function renderProdutos(){
+  $("#avisoCfg").hidden = !!S.cfgConferida;
   $("#lblMargem").textContent = pct(S.cfg.margem);
   const t = $("#tblProdutos");
   if (!S.produtos.length){ t.innerHTML = `<tr><td class="empty">Nenhuma peça ainda. Arraste um G-code acima ou crie uma peça manual.</td></tr>`; $("#resumo").textContent = ""; return; }
@@ -450,6 +468,9 @@ function abrirPeca(id, base){
 }
 function previa(){
   const r = calcularPeca(editando, S), c = r.custo;
+  const fil = S.filamentos.find(f => f.nome === editando.fil);
+  $("#prodUsando").innerHTML = `Usando: ${fil ? esc(fil.nome) + " " + brl(fil.preco) + "/kg" : "filamento sem preço"} · sua hora ${brl(S.cfg.mao)} · margem ${pct(S.cfg.margem)} · <button class="link" id="prodAlterar">alterar</button>`;
+  $("#prodAlterar").onclick = () => { rascunho = editando; $("#dlg").close(); cfgConferida(); irAba("config"); };
   const linhas = [["Material (peça + purga " + num(c.purgaU,1) + " g)", c.mat],["Energia", c.ener],["Desgaste e manutenção", c.desg],
     ["Mão de obra (pós-processo)", c.mo],["Falhas (" + pct(S.cfg.falha) + ")", c.falha],["Embalagem", c.emb],["Outros insumos", c.insumos]];
   $("#prodCusto").innerHTML = linhas.map(([l,v]) => `<span>${l}</span><span>${brl(v)}</span>`).join("") +
@@ -563,8 +584,9 @@ const CFG = [["energia","Tarifa de energia (R$/kWh)","brl","Conta de luz: valor 
 const mostra = (v, t) => t === "pct" ? num(v*100, 2) : num(v, 2);
 const le = (txt, t) => { const v = parseNum(txt); return v === null ? null : (t === "pct" ? v/100 : v); };
 function renderCfg(){
+  $("#voltarPeca").hidden = !rascunho;
   $("#cfgForm").innerHTML = CFG.map(([k,l,t,h]) => `<label class="f">${l}<input data-c="${k}" data-t="${t}" inputmode="decimal" value="${mostra(S.cfg[k], t)}"><span class="hint" style="margin:0">${h}</span></label>`).join("");
-  $("#cfgForm").querySelectorAll("input").forEach(el => el.oninput = () => { const v = le(el.value, el.dataset.t); if (v !== null) { S.cfg[el.dataset.c] = v; salvar(); } });
+  $("#cfgForm").querySelectorAll("input").forEach(el => el.oninput = () => { const v = le(el.value, el.dataset.t); if (v !== null) { S.cfg[el.dataset.c] = v; S.cfgConferida = true; salvar(); } });
   tabelaEditavel("#tblFil", S.filamentos, [["nome","Tipo","text"],["preco","R$ por kg","n"]], "filamentos");
   tabelaEditavel("#tblImp", S.impressoras, [["nome","Modelo","text"],["w","Potência média (W)","n"],["preco","Preço pago (R$)","n"],["vida","Vida útil (h)","n"]], "impressoras");
 }
@@ -575,6 +597,7 @@ function tabelaEditavel(sel, lista, cols, nomeLista){
   t.querySelectorAll("input").forEach(el => el.onchange = () => {
     const o = lista[+el.dataset.i], k = el.dataset.k, antigo = o[k];
     o[k] = el.dataset.t === "n" ? (parseNum(el.value) ?? 0) : el.value.trim();
+    S.cfgConferida = true;
     if (k === "nome" && antigo !== o[k]) S.produtos.forEach(p => { if (nomeLista === "filamentos" && p.fil === antigo) p.fil = o[k]; if (nomeLista === "impressoras" && p.imp === antigo) p.imp = o[k]; });
     salvar();
   });
