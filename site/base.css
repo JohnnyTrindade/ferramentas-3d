@@ -1,6 +1,10 @@
 /* Ferramentas 3D: cores, fonte e peças comuns a todas as páginas.
    Escuro inspirado no Tokyo Night; claro para quem usa o sistema em modo claro.
    O tema segue o sistema, a não ser que a pessoa escolha no botão (data-theme). */
+/* Barlow (SIL OFL 1.1, fontes/OFL.txt), guardada no próprio site: nada é buscado fora */
+@font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url("fontes/barlow-400.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url("fontes/barlow-600.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:700;font-display:swap;src:url("fontes/barlow-700.woff2") format("woff2")}
 :root{
   --bg:#1a1b26; --surface:#1f2335; --raise:#24283b; --line:#2f3549; --line-strong:#3b4261;
   --ink:#c0caf5; --muted:#a9b1d6; --faint:#8a93bd;
