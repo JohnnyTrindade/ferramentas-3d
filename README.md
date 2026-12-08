@@ -3,7 +3,7 @@
 **Ferramentas gratuitas e de código aberto para quem imprime em 3D.** Sem cadastro, sem limite
 de uso. Tudo roda no navegador: seus arquivos não saem do seu computador.
 
-**Use em: https://imprimeria3d.com.br**
+**Use em: https://ferramentas.imprimeria3d.com.br**
 
 | Ferramenta | O que faz |
 |---|---|
