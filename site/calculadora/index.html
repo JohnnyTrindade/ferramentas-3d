@@ -88,19 +88,25 @@ dialog::backdrop{background:rgba(10,11,18,.6)}
 .mini td,.mini th{padding:6px}
 .mini input,.mini select{width:100%}
 small.src{color:var(--faint);font-size:12.5px}
+details summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"";width:0;height:0;border-left:6px solid var(--muted);border-top:5px solid transparent;border-bottom:5px solid transparent;transition:transform .12s}
+details[open] summary::before{transform:rotate(90deg)}
+details summary h2{margin:0}
+details[open] summary{margin-bottom:6px}
 
 /* celular: a tabela de peças vira uma lista de blocos e a janela mostra o preço fixo no pé */
 @media (max-width:760px){
   .split{grid-template-columns:1fr}
-  #tblProdutos thead{display:none}
-  #tblProdutos,#tblProdutos tbody{display:block}
-  #tblProdutos tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:14px 0;border-bottom:1px solid var(--line)}
-  #tblProdutos tr:last-child{border-bottom:0}
-  #tblProdutos tr.click:hover td{background:none}
-  #tblProdutos td{display:block;border:0;padding:0;text-align:left;white-space:normal}
-  #tblProdutos td.name{grid-column:1/-1;min-width:0;font-size:16px}
-  #tblProdutos td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--faint)}
-  #tblProdutos td.meta{grid-column:1/-1;color:var(--faint);font-size:13px}
+  .pecas thead{display:none}
+  .pecas,.pecas tbody{display:block}
+  .pecas tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .pecas tr:last-child{border-bottom:0}
+  .pecas tr.click:hover td{background:none}
+  .pecas td{display:block;border:0;padding:0;text-align:left;white-space:normal}
+  .pecas td.name{grid-column:1/-1;min-width:0;font-size:16px}
+  .pecas td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--faint)}
+  .pecas td.meta{grid-column:1/-1;color:var(--faint);font-size:13px}
   .resumo-fixo{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:10px 18px;border-top:1px solid var(--line);background:var(--raise);font-variant-numeric:tabular-nums}
   .resumo-fixo b{color:var(--accent-text);font-size:20px}
   dialog{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0;margin:0;border:0}
@@ -141,7 +147,14 @@ small.src{color:var(--faint);font-size:12.5px}
   <div class="card">
     <h2>Minhas peças</h2>
     <p class="hint">Preço mínimo em cada canal para atingir a margem de <b id="lblMargem"></b>. Clique numa peça para editar.</p>
-    <div class="tablewrap"><table id="tblProdutos"></table></div>
+    <div class="tablewrap"><table id="tblProdutos" class="pecas"></table></div>
+  </div>
+  <div class="card">
+    <details id="exemplos">
+      <summary><h2>Exemplos</h2></summary>
+      <p class="hint">Peças de exemplo para ver como a calculadora funciona. Clique numa para abrir uma cópia: se você salvar, ela entra nas suas peças e o exemplo continua aqui.</p>
+      <div class="tablewrap"><table id="tblExemplos" class="pecas"></table></div>
+    </details>
   </div>
 </section>
 
@@ -240,11 +253,22 @@ function padrao(){
       {nome:"Creality Ender-3 V3",w:110,preco:1800,vida:5000},{nome:"Creality K1C",w:120,preco:3200,vida:5000},
       {nome:"Prusa MK4S",w:90,preco:6000,vida:5000}],
     taxas:taxasPadrao(),
-    produtos:[
-      {id:"ex1",nome:"Exemplo: chaveiro simples",imp:"Anycubic Kobra X",fil:"PLA",peso:8,trocas:0,purga:null,tempo:0.4,pos:2,insumos:0.5,emb:null,frete:null},
-      {id:"ex2",nome:"Exemplo: vaso decorativo",imp:"Anycubic Kobra X",fil:"PLA Silk",peso:120,trocas:0,purga:null,tempo:5,pos:5,insumos:0,emb:4,frete:null},
-      {id:"ex3",nome:"Exemplo: dragão articulado 4 cores",imp:"Anycubic Kobra X",fil:"PLA",peso:45,trocas:120,purga:null,tempo:3.5,pos:5,insumos:0,emb:null,frete:null}]
+    produtos:[]
   };
+}
+/* exemplos: ficam fora das peças da pessoa; abrir um cria uma cópia */
+const EXEMPLOS = [
+  {id:"ex1",nome:"Chaveiro simples",imp:"Anycubic Kobra X",fil:"PLA",peso:8,trocas:0,purga:null,tempo:0.4,pos:2,insumos:0.5,emb:null,frete:null},
+  {id:"ex2",nome:"Vaso decorativo",imp:"Anycubic Kobra X",fil:"PLA Silk",peso:120,trocas:0,purga:null,tempo:5,pos:5,insumos:0,emb:4,frete:null},
+  {id:"ex3",nome:"Dragão articulado 4 cores",imp:"Anycubic Kobra X",fil:"PLA",peso:45,trocas:120,purga:null,tempo:3.5,pos:5,insumos:0,emb:null,frete:null}];
+/* versões antigas guardavam os exemplos como peças; tira os que a pessoa não mexeu */
+function semExemplosIntactos(produtos){
+  return produtos.filter(p => {
+    const e = EXEMPLOS.find(x => x.id === p.id);
+    if (!e) return true;
+    const original = {...e, nome: "Exemplo: " + e.nome.charAt(0).toLowerCase() + e.nome.slice(1)};
+    return !Object.keys(original).every(k => (p[k] ?? null) === (original[k] ?? null));
+  });
 }
 function taxasPadrao(){
   return {
@@ -378,7 +402,7 @@ function casarFilamento(tipo, id, lista){
   const ex = lista.find(f => f.nome.toLowerCase() === alvo);
   return ex ? ex.nome : null;
 }
-if (typeof module !== "undefined") module.exports = {padrao, custoPeca, precoMinimo, calcularPeca, resultado, lerGcode, lerTempo, nomeDoArquivo, casarImpressora, casarFilamento};
+if (typeof module !== "undefined") module.exports = {padrao, EXEMPLOS, semExemplosIntactos, custoPeca, precoMinimo, calcularPeca, resultado, lerGcode, lerTempo, nomeDoArquivo, casarImpressora, casarFilamento};
 </script>
 
 <script>
@@ -386,7 +410,7 @@ if (typeof module !== "undefined") module.exports = {padrao, custoPeca, precoMin
 const CHAVE = "ferramentas3d.calculadora.v1";
 let S;
 function carregar(){
-  try { const raw = localStorage.getItem(CHAVE); if (raw) { const d = JSON.parse(raw); const p = padrao(); S = {...p, ...d, cfg:{...p.cfg, ...d.cfg}, taxas:{...p.taxas, ...d.taxas}}; return; } } catch(e) {}
+  try { const raw = localStorage.getItem(CHAVE); if (raw) { const d = JSON.parse(raw); const p = padrao(); S = {...p, ...d, cfg:{...p.cfg, ...d.cfg}, taxas:{...p.taxas, ...d.taxas}}; S.produtos = semExemplosIntactos(S.produtos || []); return; } } catch(e) {}
   S = padrao();
 }
 let avisoFalha = false;
@@ -444,19 +468,31 @@ $("#voltarPecaBtn").onclick = () => { const r = rascunho; rascunho = null; irAba
 function renderProdutos(){
   $("#avisoCfg").hidden = !!S.cfgConferida;
   $("#lblMargem").textContent = pct(S.cfg.margem);
-  const t = $("#tblProdutos");
-  if (!S.produtos.length){ t.innerHTML = `<tr><td class="empty">Nenhuma peça ainda. Arraste um G-code acima ou crie uma peça manual.</td></tr>`; $("#resumo").textContent = ""; return; }
+  tabelaPecas($("#tblExemplos"), EXEMPLOS, id => abrirExemplo(id));
+  const det = $("#exemplos");
+  if (!S.produtos.length) det.open = true;
+  else if (!exemplosVistos) det.open = false;
+  exemplosVistos = true;
+  const t = $("#tblProdutos"), qtd = S.produtos.length;
+  $("#resumo").textContent = `${qtd ? qtd + (qtd === 1 ? " peça cadastrada" : " peças cadastradas") + ". " : ""}Taxas conferidas em ${S.taxas.conferido}.`;
+  if (!qtd){ t.innerHTML = `<tr><td class="empty">Nenhuma peça ainda. Arraste um G-code acima, crie uma peça manual ou abra um dos exemplos abaixo.</td></tr>`; return; }
+  tabelaPecas(t, S.produtos, id => abrirPeca(id));
+}
+let exemplosVistos = false;
+function tabelaPecas(t, lista, abrir){
   let h = `<thead><tr><th>Peça</th><th>Material usado</th><th>Tempo</th><th>Custo</th>` +
     CANAIS.map(([k,n,cl]) => `<th>${marca(cl)}${n}</th>`).join("") + `</tr></thead><tbody>`;
-  for (const p of S.produtos){
+  for (const p of lista){
     const r = calcularPeca(p, S);
     h += `<tr class="click" data-id="${esc(p.id)}"><td class="name"><button class="abrir" type="button">${esc(p.nome)}</button></td><td data-l="Material">${num(n0(p.peso) + r.custo.purgaU,1)} g</td><td data-l="Tempo">${num(p.tempo,2)} h</td><td data-l="Custo" class="big">${brl(r.custo.total)}</td>` +
       CANAIS.map(([k,n,cl]) => { const c = r.canais[k]; return c ? `<td data-l="${n}"><span class="preco">${brl(c.preco)}</span><span class="lucro">lucro ${brl(c.lucro)}</span></td>` : `<td data-l="${n}">inviável</td>`; }).join("") + `</tr>`;
   }
   t.innerHTML = h + "</tbody>";
-  t.querySelectorAll("tr.click").forEach(tr => tr.onclick = () => abrirPeca(tr.dataset.id));
-  const qtd = S.produtos.length;
-  $("#resumo").textContent = `${qtd} ${qtd === 1 ? "peça cadastrada" : "peças cadastradas"}. Taxas conferidas em ${S.taxas.conferido}.`;
+  t.querySelectorAll("tr.click").forEach(tr => tr.onclick = () => abrir(tr.dataset.id));
+}
+function abrirExemplo(id){
+  const e = EXEMPLOS.find(x => x.id === id);
+  abrirPeca(null, {...e, id: novoId(), _nota: "Esta é uma cópia do exemplo. Mude o que quiser: ao salvar, ela entra nas suas peças."});
 }
 
 /* formulário da peça */
@@ -594,9 +630,11 @@ async function importar(files){
 /* ===== Simulador ===== */
 function renderSim(){
   const sel = $("#simProd"), atual = sel.value;
-  sel.innerHTML = S.produtos.map(p => `<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join("");
-  if (atual && S.produtos.some(p => p.id === atual)) sel.value = atual;
-  const p = S.produtos.find(x => x.id === sel.value), t = $("#tblSim");
+  const opc = l => l.map(p => `<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join("");
+  sel.innerHTML = (S.produtos.length ? `<optgroup label="Minhas peças">${opc(S.produtos)}</optgroup>` : "") + `<optgroup label="Exemplos">${opc(EXEMPLOS)}</optgroup>`;
+  const todas = [...S.produtos, ...EXEMPLOS];
+  if (atual && todas.some(p => p.id === atual)) sel.value = atual;
+  const p = todas.find(x => x.id === sel.value), t = $("#tblSim");
   if (!p){ t.innerHTML = `<tr><td class="empty">Cadastre uma peça primeiro.</td></tr>`; return; }
   const preco = parseNum($("#simPreco").value) || 0, r = calcularPeca(p, S);
   t.innerHTML = `<thead><tr><th>Canal</th><th>Taxas</th><th>Imposto</th><th>Você recebe</th><th>Custo</th><th>Lucro</th><th>Margem</th></tr></thead><tbody>` +

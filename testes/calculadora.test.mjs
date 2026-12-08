@@ -65,3 +65,13 @@ test("lê peso e tempo do cabeçalho do G-code (Anycubic/Orca)", () => {
   assert.equal(g.tipo, "PLA");
   assert.equal(g.impressora, "Anycubic Kobra X");
 });
+
+test("exemplos ficam fora das peças e os antigos intactos são removidos", () => {
+  assert.equal(C.padrao().produtos.length, 0);
+  assert.equal(C.EXEMPLOS.length, 3);
+  const antigo = { id: "ex1", nome: "Exemplo: chaveiro simples", imp: "Anycubic Kobra X", fil: "PLA", peso: 8, trocas: 0, purga: null, tempo: 0.4, pos: 2, insumos: 0.5, emb: null, frete: null };
+  const editado = { ...antigo, id: "ex2", nome: "Exemplo: vaso decorativo", fil: "PLA Silk", peso: 150, tempo: 5, pos: 5, insumos: 0, emb: 4 };
+  const minha = { id: "p1", nome: "Placa Pix", peso: 67 };
+  const ficou = C.semExemplosIntactos([antigo, editado, minha]).map(p => p.id);
+  assert.deepEqual(ficou, ["ex2", "p1"]);
+});
