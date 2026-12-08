@@ -38,7 +38,7 @@ td.name{white-space:normal;min-width:180px}
 tbody tr:last-child td{border-bottom:0}
 tr.click{cursor:pointer}
 tr.click:hover td{background:var(--raise)}
-.marca{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
+.ponto{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
 .m-dir{background:var(--c-dir)} .m-mlc{background:var(--c-mlc)} .m-mlp{background:var(--c-mlp)} .m-sh{background:var(--c-sh)}
 .preco{font-weight:700;color:var(--ink)}
 .lucro{display:block;font-size:12.5px;color:var(--faint)}
@@ -408,7 +408,7 @@ function parseNum(txt){
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 3200); }
 const CANAIS = [["dir","Venda direta","m-dir"],["mlc","ML Clássico","m-mlc"],["mlp","ML Premium","m-mlp"],["sh","Shopee","m-sh"]];
-const marca = cl => `<span class="marca ${cl}" aria-hidden="true"></span>`;
+const marca = cl => `<span class="ponto ${cl}" aria-hidden="true"></span>`;
 
 /* ===== Abas ===== */
 const ABAS = [...document.querySelectorAll('nav [role="tab"]')];
