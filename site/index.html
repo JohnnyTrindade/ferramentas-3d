@@ -3,56 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#1f2335">
 <title>Ferramentas 3D · grátis e de código aberto</title>
 <meta name="description" content="Ferramentas gratuitas para quem imprime em 3D: calculadora de custo e preço, conversor de 3MF para o ACE da Anycubic e mais. Tudo roda no navegador.">
+<link rel="stylesheet" href="base.css">
+<script src="tema.js"></script>
 <style>
-:root{--bg:#f5f6f8;--card:#fff;--ink:#1d2433;--muted:#5f6b7a;--line:#dde2e8;--brand:#1f4f99;--ok:#1a7f4b;--shadow:0 1px 2px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04)}
-@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d2128;--ink:#e7eaef;--muted:#9aa4b1;--line:#323843;--brand:#6f9de6;--ok:#4cc38a;--shadow:none}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-main{max-width:960px;margin:0 auto;padding:40px 20px 60px}
-h1{font-size:30px;margin:0 0 6px;letter-spacing:-.02em}
-.sub{color:var(--muted);margin:0 0 10px}
-.selo{display:inline-block;font-size:13px;color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent);padding:4px 10px;border-radius:99px;margin-bottom:28px}
-.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
-a.ferr{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;color:inherit;text-decoration:none;box-shadow:var(--shadow);transition:.15s}
-a.ferr:hover{border-color:var(--brand);transform:translateY(-1px)}
-.ferr h2{font-size:17px;margin:0 0 4px}
-.ferr p{margin:0;color:var(--muted);font-size:14px}
-.ferr .ico{font-size:26px;margin-bottom:8px}
-.ferr.breve{opacity:.6;pointer-events:none}
-.tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--brand);margin-left:6px}
-footer{color:var(--muted);font-size:13px;text-align:center;margin-top:40px;line-height:1.8}
+main{max-width:920px;margin:0 auto;padding:48px 20px 60px}
+.cab{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+h1{font-size:40px;line-height:1.1;margin:0 0 10px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0;max-width:60ch;font-size:17px}
+.privado{color:var(--faint);margin:10px 0 36px;max-width:60ch}
+.lista{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.lista li{border-bottom:1px solid var(--line)}
+.ferr{display:grid;grid-template-columns:1fr auto;gap:4px 20px;align-items:center;padding:20px 4px;color:inherit;text-decoration:none;border-left:3px solid transparent;padding-left:14px;transition:border-color .12s,background-color .12s}
+a.ferr:hover{border-left-color:var(--accent);background:var(--surface)}
+.ferr h2{font-size:20px;margin:0;color:var(--ink)}
+.ferr p{margin:0;color:var(--muted);grid-column:1}
+.ferr .ir{grid-row:1/3;grid-column:2;color:var(--accent-text);font-weight:600;white-space:nowrap}
+.ferr.breve h2,.ferr.breve p{color:var(--faint)}
+.ferr.breve .ir{color:var(--faint);font-weight:400}
+footer{color:var(--faint);font-size:14px;margin-top:40px;line-height:1.8}
 footer a{color:inherit}
+@media (max-width:560px){h1{font-size:32px}.ferr{grid-template-columns:1fr}.ferr .ir{grid-row:auto;grid-column:1;margin-top:6px}}
 </style>
 </head>
 <body>
 <main>
-  <h1>Ferramentas 3D</h1>
+  <div class="cab">
+    <h1>Ferramentas 3D</h1>
+    <button class="btn tema" type="button">Tema claro</button>
+  </div>
   <p class="sub">Ferramentas gratuitas para quem imprime em 3D. Sem cadastro, sem limite de uso e com código aberto.</p>
-  <div class="selo">🔒 Tudo roda no seu navegador. Seus arquivos não saem do seu computador.</div>
+  <p class="privado">Tudo roda no seu navegador: seus arquivos e seus números não saem do seu computador.</p>
 
-  <div class="grade">
-    <a class="ferr" href="calculadora/">
-      <div class="ico">🧮</div>
+  <ul class="lista">
+    <li><a class="ferr" href="calculadora/">
       <h2>Calculadora de custo e preço</h2>
       <p>Solte o G-code fatiado: ela lê peso e tempo e calcula o preço mínimo na venda direta, no Mercado Livre e na Shopee.</p>
-    </a>
-    <a class="ferr" href="https://conversor.imprimeria3d.com.br/">
-      <div class="ico">🎨</div>
+      <span class="ir">Abrir</span>
+    </a></li>
+    <li><a class="ferr" href="https://conversor.imprimeria3d.com.br/">
       <h2>Conversor 3MF para o ACE</h2>
       <p>Abra modelos multicolor da MakerWorld na Anycubic Kobra X com cada cor já no slot certo do ACE.</p>
-    </a>
-    <a class="ferr breve" aria-disabled="true">
-      <div class="ico">▦</div>
-      <h2>Placa com QR Code<span class="tag">em breve</span></h2>
-      <p>Gere uma placa 3D em duas cores com o link do seu Instagram, WhatsApp ou avaliações no Google.</p>
-    </a>
-  </div>
+      <span class="ir">Abrir</span>
+    </a></li>
+    <li><div class="ferr breve">
+      <h2>Placa com QR Code</h2>
+      <p>Gere uma placa 3D em duas cores com o link do seu Instagram, WhatsApp, Pix ou avaliações no Google.</p>
+      <span class="ir">Em breve</span>
+    </div></li>
+  </ul>
 
   <footer>
-    Gratuito e de código aberto (MIT) · <a href="https://github.com/JohnnyTrindade/ferramentas-3d">código no GitHub</a> ·
-    <a href="https://github.com/JohnnyTrindade/ferramentas-3d/issues">sugerir uma ferramenta ou relatar um problema</a><br>
+    Gratuito e de código aberto (MIT). <a href="https://github.com/JohnnyTrindade/ferramentas-3d">Ver o código no GitHub</a> ou
+    <a href="https://github.com/JohnnyTrindade/ferramentas-3d/issues">sugerir uma ferramenta e relatar um problema</a>.<br>
     Projeto independente, sem ligação com fabricantes de impressoras ou marketplaces.
   </footer>
 </main>
