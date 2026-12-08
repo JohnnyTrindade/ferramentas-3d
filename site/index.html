@@ -9,66 +9,153 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/marca/logo-pequeno.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="Ferramentas gratuitas para quem imprime em 3D: calculadora de custo e preço, conversor de 3MF para o ACE da Anycubic e mais. Tudo roda no navegador.">
+<meta name="description" content="Ferramentas gratuitas para quem vende impressão 3D: calculadora de custo e preço para venda direta, Mercado Livre e Shopee, e conversor de 3MF para o ACE da Anycubic. Tudo roda no navegador.">
 <link rel="preload" href="fontes/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fontes/barlow-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="base.css">
 <script src="tema.js"></script>
 <style>
-main{max-width:920px;margin:0 auto;padding:48px 20px 60px}
-.cab{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:10px}
-.titulo{display:flex;align-items:center;gap:14px}
-h1{font-size:40px;line-height:1.1;margin:0;letter-spacing:-.01em;color:#fff}
-:root[data-theme="light"] h1{color:var(--ink)}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) h1{color:var(--ink)}}
-.sub{color:var(--muted);margin:0;max-width:60ch;font-size:17px}
-.privado{color:var(--faint);margin:10px 0 36px;max-width:60ch}
-.lista{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.lista li{border-bottom:1px solid var(--line)}
-.ferr{display:grid;grid-template-columns:1fr auto;gap:4px 20px;align-items:center;padding:20px 4px;color:inherit;text-decoration:none;border-left:3px solid transparent;padding-left:14px;transition:border-color .12s,background-color .12s}
-a.ferr:hover{border-left-color:var(--accent);background:var(--surface)}
-.ferr h2{font-size:20px;margin:0;color:var(--ink)}
-.ferr p{margin:0;color:var(--muted);grid-column:1}
-.ferr .ir{grid-row:1/3;grid-column:2;color:var(--link);font-weight:600;white-space:nowrap}
-.ferr.breve h2,.ferr.breve p{color:var(--faint)}
-.ferr.breve .ir{color:var(--faint);font-weight:400}
-footer{color:var(--faint);font-size:14px;margin-top:40px;line-height:1.8}
-footer a{color:inherit}
-@media (max-width:560px){h1{font-size:30px}.titulo img{width:52px;height:52px}.ferr{grid-template-columns:1fr}.ferr .ir{grid-row:auto;grid-column:1;margin-top:6px}}
+:root{--titulo:#fff}
+:root[data-theme="light"]{--titulo:var(--ink)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--titulo:var(--ink)}}
+
+.barra{max-width:1120px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;gap:12px}
+.barra .nome{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:var(--titulo);text-decoration:none}
+.barra .nome img{display:block}
+.barra .tema{margin-left:auto}
+
+/* topo: título à esquerda, etiqueta pendurada à direita, grade de pontos como a mesa da impressora */
+.topo-hub{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.topo-hub::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(var(--line-strong) 1px,transparent 1.2px);background-size:22px 22px;
+  -webkit-mask-image:linear-gradient(180deg,#000 30%,transparent);mask-image:linear-gradient(180deg,#000 30%,transparent);opacity:.7}
+.hero{position:relative;max-width:1120px;margin:0 auto;padding:40px 24px 72px;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(36px,5.2vw,58px);line-height:1.04;margin:0 0 18px;letter-spacing:-.015em;color:var(--titulo)}
+.hero .sub{font-size:19px;color:var(--muted);margin:0 0 28px;max-width:46ch}
+.acoes{display:flex;gap:12px;flex-wrap:wrap}
+.acoes .btn{display:inline-block;padding:12px 20px;font-size:16px;text-decoration:none}
+.garantias{list-style:none;padding:0;margin:28px 0 0;display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--faint);font-size:14.5px}
+.garantias li::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--accent);margin-right:8px;vertical-align:1px}
+
+/* a etiqueta pendurada: o único elemento chamativo da página */
+.pendurada{position:relative;justify-self:center;width:min(340px,100%);padding-top:56px}
+.cordao{position:absolute;top:0;left:50%;width:2px;height:74px;margin-left:-1px;background:linear-gradient(var(--line-strong),var(--faint))}
+.tag{position:relative;transform-origin:50% 26px;transform:rotate(-4deg);background:var(--surface);border:1px solid var(--line-strong);
+  border-radius:14px;padding:40px 24px 22px;font-variant-numeric:tabular-nums;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.tag::before{content:"";position:absolute;top:12px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);border:2px solid var(--line-strong)}
+@media (prefers-reduced-motion:no-preference){.tag{animation:balanco 2.4s cubic-bezier(.3,.6,.3,1) .3s both}}
+@keyframes balanco{0%{transform:rotate(9deg)}35%{transform:rotate(-8deg)}65%{transform:rotate(-2deg)}100%{transform:rotate(-4deg)}}
+.tag .peca{font-size:14px;color:var(--faint)}
+.tag .l{font-size:14px;color:var(--muted);font-weight:600;margin-top:12px}
+.tag .valor{font-size:46px;font-weight:700;line-height:1.05;color:var(--accent-text);letter-spacing:-.01em}
+.tag .lucro{font-size:13.5px;color:var(--faint)}
+.tag ul{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px dashed var(--line-strong);display:grid;gap:7px;font-size:15px}
+.tag li{display:flex;justify-content:space-between;gap:12px;color:var(--muted)}
+.tag li b{color:var(--ink)}
+.ponto{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;vertical-align:1px}
+
+/* ferramentas */
+.secao{max-width:1120px;margin:0 auto;padding:56px 24px 24px}
+.secao h2{font-size:26px;margin:0 0 20px;color:var(--titulo)}
+.ferramentas{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ferr{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;color:inherit;text-decoration:none;transition:border-color .15s,background-color .15s}
+a.ferr:hover{border-color:var(--accent);background:var(--raise)}
+.ferr .arte{height:92px;display:flex;align-items:center;border-radius:10px;background:var(--bg);padding:0 18px;margin-bottom:6px}
+.ferr h3{font-size:20px;margin:0;color:var(--titulo)}
+.ferr p{margin:0;color:var(--muted);flex:1}
+.ferr .ir{color:var(--link);font-weight:700;margin-top:6px}
+.ferr.breve{border-style:dashed;background:transparent}
+.ferr.breve h3,.ferr.breve p{color:var(--faint)}
+.ferr.breve .ir{color:var(--faint);font-weight:600}
+/* artes de cada ferramenta */
+.mini-tag{background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:8px 12px;transform:rotate(-3deg);font-variant-numeric:tabular-nums}
+.mini-tag small{display:block;font-size:11.5px;color:var(--faint)}
+.mini-tag b{font-size:22px;color:var(--accent-text)}
+.slots{display:flex;gap:8px;align-items:flex-end}
+.slot{width:34px;height:56px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);position:relative;display:grid;place-items:end center;padding-bottom:3px;font-size:11px;font-weight:700;color:var(--faint)}
+.slot::after{content:"";position:absolute;left:5px;right:5px;top:6px;height:26px;border-radius:50%;background:var(--cor);box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--cor) 70%,#000)}
+.qr{display:grid;grid-template-columns:repeat(2,26px);gap:14px 30px;opacity:.75}
+.qr span{width:26px;height:26px;border:5px solid var(--faint);border-radius:4px;position:relative}
+.qr span::after{content:"";position:absolute;inset:4px;background:var(--faint);border-radius:1px}
+.qr span:nth-child(4){border:0}
+.qr span:nth-child(4)::after{inset:6px 0 0 6px;background:repeating-linear-gradient(90deg,var(--faint) 0 5px,transparent 5px 9px)}
+
+.rodape{max-width:1120px;margin:48px auto 0;padding:24px 24px 48px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px 32px;flex-wrap:wrap;color:var(--faint);font-size:14px;line-height:1.7}
+.rodape a{color:var(--muted)}
+.rodape a:hover{color:var(--ink)}
+
+@media (max-width:900px){.hero{grid-template-columns:1fr;padding:24px 24px 56px}.pendurada{width:min(320px,100%)}.ferramentas{grid-template-columns:1fr}}
+@media (max-width:560px){.hero .sub{font-size:17px}.barra{padding:14px 18px}.hero,.secao{padding-left:18px;padding-right:18px}.rodape{padding-left:18px;padding-right:18px}}
 </style>
 </head>
 <body>
-<main>
-  <div class="cab">
-    <div class="titulo"><img src="marca/logo.svg" width="72" height="72" alt=""><h1>Imprimeria 3D</h1></div>
-    <button class="btn tema" type="button">Tema claro</button>
-  </div>
-  <p class="sub">Ferramentas gratuitas para quem imprime em 3D. Sem cadastro, sem limite de uso e com código aberto.</p>
-  <p class="privado">Tudo roda no seu navegador: seus arquivos e seus números não saem do seu computador.</p>
+<header class="barra">
+  <a class="nome" href="./"><img src="marca/logo.svg" width="38" height="38" alt="">Imprimeria 3D</a>
+  <button class="btn tema" type="button">Tema claro</button>
+</header>
 
-  <ul class="lista">
-    <li><a class="ferr" href="calculadora/">
-      <h2>Calculadora de custo e preço</h2>
-      <p>Solte o G-code fatiado: ela lê peso e tempo e calcula o preço mínimo na venda direta, no Mercado Livre e na Shopee.</p>
-      <span class="ir">Abrir</span>
-    </a></li>
-    <li><a class="ferr" href="https://conversor.imprimeria3d.com.br/">
-      <h2>Conversor 3MF para o ACE</h2>
+<div class="topo-hub">
+  <section class="hero">
+    <div>
+      <h1>Ferramentas grátis para quem vende impressão 3D</h1>
+      <p class="sub">Descubra quanto cobrar por cada peça, no Pix, no Mercado Livre e na Shopee, e prepare seus arquivos para a impressora. Sem cadastro e sem limite de uso.</p>
+      <div class="acoes">
+        <a class="btn primary" href="calculadora/">Abrir a calculadora</a>
+        <a class="btn" href="https://conversor.imprimeria3d.com.br/">Converter um 3MF</a>
+      </div>
+      <ul class="garantias">
+        <li>Roda no seu navegador</li>
+        <li>Seus arquivos não saem do computador</li>
+        <li>Código aberto</li>
+      </ul>
+    </div>
+    <div class="pendurada" role="img" aria-label="Exemplo de resultado da calculadora: vaso decorativo de 120 g, preço mínimo de R$ 40,53 na venda direta">
+      <span class="cordao" aria-hidden="true"></span>
+      <div class="tag" aria-hidden="true">
+        <div class="peca">Vaso decorativo, 120 g e 5 h de impressão</div>
+        <div class="l"><span class="ponto" style="background:var(--c-dir)"></span>Preço mínimo na venda direta</div>
+        <div class="valor">R$ 40,53</div>
+        <div class="lucro">lucro de R$ 12,16 com margem de 30%</div>
+        <ul>
+          <li><span><span class="ponto" style="background:var(--c-mlc)"></span>ML Clássico</span><b>R$ 65,12</b></li>
+          <li><span><span class="ponto" style="background:var(--c-mlp)"></span>ML Premium</span><b>R$ 71,38</b></li>
+          <li><span><span class="ponto" style="background:var(--c-sh)"></span>Shopee</span><b>R$ 65,74</b></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<main class="secao">
+  <h2>As ferramentas</h2>
+  <div class="ferramentas">
+    <a class="ferr" href="calculadora/">
+      <div class="arte" aria-hidden="true"><div class="mini-tag"><small>venda direta</small><b>R$ 40,53</b></div></div>
+      <h3>Calculadora de custo e preço</h3>
+      <p>Solte o G-code fatiado: ela lê peso e tempo e mostra o custo e o preço mínimo na venda direta, no Mercado Livre e na Shopee, com as taxas de cada um.</p>
+      <span class="ir">Abrir a calculadora</span>
+    </a>
+    <a class="ferr" href="https://conversor.imprimeria3d.com.br/">
+      <div class="arte" aria-hidden="true"><div class="slots">
+        <span class="slot" style="--cor:#eff0f1">1</span><span class="slot" style="--cor:#2b302b">2</span><span class="slot" style="--cor:#e10600">3</span><span class="slot" style="--cor:#3e55ab">4</span>
+      </div></div>
+      <h3>Conversor 3MF para o ACE</h3>
       <p>Abra modelos multicolor da MakerWorld na Anycubic Kobra X com cada cor já no slot certo do ACE.</p>
-      <span class="ir">Abrir</span>
-    </a></li>
-    <li><div class="ferr breve">
-      <h2>Placa com QR Code</h2>
-      <p>Gere uma placa 3D em duas cores com o link do seu Instagram, WhatsApp, Pix ou avaliações no Google.</p>
+      <span class="ir">Abrir o conversor</span>
+    </a>
+    <div class="ferr breve">
+      <div class="arte" aria-hidden="true"><div class="qr"><span></span><span></span><span></span><span></span></div></div>
+      <h3>Placa com QR Code</h3>
+      <p>Uma placa 3D em duas cores com o link do seu Instagram, WhatsApp, Pix ou avaliações no Google.</p>
       <span class="ir">Em breve</span>
-    </div></li>
-  </ul>
-
-  <footer>
-    Gratuito e de código aberto (MIT). <a href="https://github.com/JohnnyTrindade/ferramentas-3d">Ver o código no GitHub</a> ou
-    <a href="https://github.com/JohnnyTrindade/ferramentas-3d/issues">sugerir uma ferramenta e relatar um problema</a>.<br>
-    Projeto independente, sem ligação com fabricantes de impressoras ou marketplaces.
-  </footer>
+    </div>
+  </div>
 </main>
+
+<footer class="rodape">
+  <div>Feito pela <a href="https://www.instagram.com/imprimeria3d/">Imprimeria 3D</a>, que imprime decoração, miniaturas e peças sob encomenda.<br>
+  Projeto independente, sem ligação com fabricantes de impressoras ou marketplaces.</div>
+  <div>Gratuito e de código aberto (MIT).<br><a href="https://github.com/JohnnyTrindade/ferramentas-3d">Ver o código</a> ou <a href="https://github.com/JohnnyTrindade/ferramentas-3d/issues">sugerir uma ferramenta</a></div>
+</footer>
 </body>
 </html>
