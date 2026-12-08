@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de custo e preço · Ferramentas 3D</title>
+<style>
+:root{
+  --bg:#f5f6f8; --card:#ffffff; --ink:#1d2433; --muted:#5f6b7a; --line:#dde2e8;
+  --brand:#1f4f99; --brand-ink:#ffffff; --input:#fffbea; --input-line:#e8d68a;
+  --ok:#1a7f4b; --bad:#c0392b; --warn:#9a6a00;
+  --c-dir:#e3f1e6; --c-mlc:#fff4cc; --c-mlp:#fde5d3; --c-sh:#fbe0dc; --c-custo:#e1ecf8;
+  --shadow:0 1px 2px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14171c; --card:#1d2128; --ink:#e7eaef; --muted:#9aa4b1; --line:#323843;
+  --brand:#6f9de6; --brand-ink:#0d1420; --input:#2a2716; --input-line:#5c5320;
+  --ok:#4cc38a; --bad:#ff7a6b; --warn:#e0b84a;
+  --c-dir:#1f3326; --c-mlc:#3a3317; --c-mlp:#3b2a1d; --c-sh:#3b2321; --c-custo:#1d2d42;
+  --shadow:none;
+}}
+:root[data-theme="dark"]{
+  --bg:#14171c; --card:#1d2128; --ink:#e7eaef; --muted:#9aa4b1; --line:#323843;
+  --brand:#6f9de6; --brand-ink:#0d1420; --input:#2a2716; --input-line:#5c5320;
+  --ok:#4cc38a; --bad:#ff7a6b; --warn:#e0b84a;
+  --c-dir:#1f3326; --c-mlc:#3a3317; --c-mlp:#3b2a1d; --c-sh:#3b2321; --c-custo:#1d2d42;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--brand);color:var(--brand-ink);padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.2px}
+header .sub{opacity:.85;font-size:13px}
+header a.voltar{color:inherit;opacity:.85;font-size:13px;text-decoration:none;margin-left:auto}
+header a.voltar:hover{opacity:1;text-decoration:underline}
+footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:12px;text-align:center}
+footer a{color:inherit}
+nav{display:flex;gap:4px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{border:0;background:none;color:var(--muted);padding:12px 14px;font:inherit;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--brand)}
+main{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
+section[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;box-shadow:var(--shadow);margin-bottom:16px}
+.card h2{font-size:16px;margin:0 0 4px}
+.hint{color:var(--muted);font-size:12.5px;margin:2px 0 10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn.danger{color:var(--bad)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+#drop{border:2px dashed var(--line);border-radius:10px;padding:22px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s}
+#drop.over{border-color:var(--brand);background:var(--c-custo);color:var(--ink)}
+#drop strong{color:var(--ink)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:700;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+td.name{white-space:normal;min-width:180px}
+tr.click{cursor:pointer}
+tr.click:hover td{background:color-mix(in srgb,var(--brand) 7%,transparent)}
+.ch-dir{background:var(--c-dir)} .ch-mlc{background:var(--c-mlc)} .ch-mlp{background:var(--c-mlp)} .ch-sh{background:var(--c-sh)} .ch-custo{background:var(--c-custo)}
+.big{font-weight:700}
+.neg{color:var(--bad);font-weight:700}
+.pos{color:var(--ok)}
+.empty{color:var(--muted);text-align:center;padding:26px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:600}
+input,select{font:inherit;color:var(--ink);background:var(--input);border:1px solid var(--input-line);border-radius:7px;padding:7px 9px;min-width:0}
+input.ro{background:transparent;border-color:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.grid.wide{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;background:var(--card);color:var(--ink);width:min(920px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg-h{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dlg-b{padding:16px 18px;overflow:auto}
+.dlg-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.split{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+@media (max-width:760px){.split{grid-template-columns:1fr}}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-variant-numeric:tabular-nums}
+.kv .t{border-top:1px solid var(--line);padding-top:6px;margin-top:4px;font-weight:700}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.chip{border-radius:9px;padding:10px 12px}
+.chip .l{font-size:12px;color:var(--muted);font-weight:700}
+.chip .v{font-size:19px;font-weight:800}
+.chip .s{font-size:12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.note{background:var(--c-mlc);border-radius:8px;padding:10px 12px;font-size:13px;margin-top:10px}
+.mini td,.mini th{padding:5px 6px}
+.mini input,.mini select{width:100%}
+small.src{color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Calculadora de custo e preço</h1>
+  <span class="sub">Preço certo para venda direta, Mercado Livre e Shopee. Tudo fica no seu navegador.</span>
+  <a class="voltar" href="../">← todas as ferramentas</a>
+</header>
+<nav role="tablist">
+  <button role="tab" data-tab="produtos" aria-selected="true">Produtos</button>
+  <button role="tab" data-tab="simulador">Simulador</button>
+  <button role="tab" data-tab="config">Configurações</button>
+  <button role="tab" data-tab="taxas">Taxas</button>
+  <button role="tab" data-tab="backup">Backup</button>
+</nav>
+<main>
+
+<section id="tab-produtos">
+  <div class="card">
+    <div id="drop" tabindex="0" role="button" aria-label="Importar G-code">
+      <strong>Arraste aqui o G-code (ou o .gcode.3mf) fatiado</strong><br>
+      o app lê peso, tempo, filamento e impressora sozinho. Ou clique para escolher o arquivo.
+    </div>
+    <input type="file" id="file" accept=".gcode,.3mf,.gco,.bgcode" multiple hidden>
+    <div class="row" style="margin-top:12px;justify-content:space-between">
+      <div class="hint" id="resumo" style="margin:0"></div>
+      <button class="btn primary" id="nova">+ Nova peça manual</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Minhas peças</h2>
+    <p class="hint">Preço mínimo em cada canal para atingir a margem de <b id="lblMargem"></b>. Clique numa peça para editar.</p>
+    <div class="tablewrap"><table id="tblProdutos"></table></div>
+  </div>
+</section>
+
+<section id="tab-simulador" hidden>
+  <div class="card">
+    <h2>E se eu cobrar…?</h2>
+    <p class="hint">Escolha uma peça e digite o preço que pensa em cobrar para ver quanto sobra em cada canal.</p>
+    <div class="row">
+      <label class="f" style="flex:2;min-width:220px">Peça<select id="simProd"></select></label>
+      <label class="f" style="flex:1;min-width:140px">Preço (R$)<input id="simPreco" inputmode="decimal" value="49,90"></label>
+    </div>
+    <div class="tablewrap" style="margin-top:14px"><table id="tblSim"></table></div>
+  </div>
+</section>
+
+<section id="tab-config" hidden>
+  <div class="card"><h2>Configurações gerais</h2><p class="hint">Preencha uma vez. Tudo é salvo automaticamente neste computador.</p><div class="grid wide" id="cfgForm"></div></div>
+  <div class="card"><h2>Filamentos</h2><p class="hint">Preço que você paga por kg, com frete. O nome é usado para reconhecer o filamento do G-code (ex.: PLA, PETG).</p><div class="tablewrap"><table class="mini" id="tblFil"></table></div><button class="btn" id="addFil" style="margin-top:8px">+ Filamento</button></div>
+  <div class="card"><h2>Impressoras</h2><p class="hint">Potência e preço são estimativas: para precisão, meça com uma tomada medidora de energia.</p><div class="tablewrap"><table class="mini" id="tblImp"></table></div><button class="btn" id="addImp" style="margin-top:8px">+ Impressora</button></div>
+</section>
+
+<section id="tab-taxas" hidden>
+  <div class="card">
+    <h2>Mercado Livre</h2>
+    <p class="hint">Valores de referência de 2026 (produto novo, até 2 kg, reputação verde). Abaixo de R$ 79, o custo fixo varia com o peso e o tipo de envio (Full, Flex, Coleta). As taxas mudam com frequência: confira na central do vendedor e edite aqui.</p>
+    <div class="grid" id="mlCom"></div>
+    <div class="tablewrap" style="margin-top:12px"><table class="mini" id="tblMl"></table></div>
+    <small class="src">Fontes: Vendedorix, Tarifas do Mercado Livre 2026; Central de Ajuda do Mercado Livre.</small>
+  </div>
+  <div class="card">
+    <h2>Shopee</h2>
+    <p class="hint">Faixas vigentes desde mar/2026; a taxa fixa até R$ 79,99 subiu para R$ 4,50 em out/2026. A comissão já inclui o programa de frete grátis.</p>
+    <div class="grid" id="shCpf"></div>
+    <div class="tablewrap" style="margin-top:12px"><table class="mini" id="tblSh"></table></div>
+    <small class="src">Fontes: Calcularte, Taxas da Shopee 2026; E-Commerce Brasil.</small>
+  </div>
+  <div class="card row" style="justify-content:space-between">
+    <label class="f">Última conferência das taxas<input id="conferido"></label>
+    <button class="btn danger" id="resetTaxas">Restaurar taxas padrão</button>
+  </div>
+</section>
+
+<section id="tab-backup" hidden>
+  <div class="card">
+    <h2>Backup e exportação</h2>
+    <p class="hint">Seus dados ficam salvos só neste navegador, neste computador. Se limpar os dados do navegador, eles se perdem: faça backup de vez em quando.</p>
+    <div class="row">
+      <button class="btn primary" id="expJson">Salvar backup (.json)</button>
+      <button class="btn" id="impJson">Restaurar backup</button>
+      <button class="btn" id="expCsv">Exportar tabela de preços (.csv)</button>
+      <input type="file" id="fileJson" accept=".json" hidden>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Começar do zero</h2>
+    <p class="hint">Apaga todas as peças e volta às configurações de exemplo.</p>
+    <button class="btn danger" id="resetAll">Apagar tudo</button>
+  </div>
+  <div class="card hint">Ferramenta de apoio ao cálculo. Valores de exemplo (filamento, potência, taxas) são estimativas: confira e ajuste à sua realidade. Imposto: MEI paga DAS fixo (deixe 0%); em outros regimes, consulte seu contador.</div>
+</section>
+</main>
+<footer>Ferramentas 3D · gratuito e de código aberto (MIT) · <a href="https://github.com/JohnnyTrindade/ferramentas-3d">código</a> · <a href="https://github.com/JohnnyTrindade/ferramentas-3d/issues">relatar um problema</a><br>Ferramenta independente, sem ligação com Mercado Livre, Shopee ou fabricantes de impressoras.</footer>
+
+<dialog id="dlg">
+  <div class="dlg-h"><strong id="dlgTitulo">Peça</strong><button class="btn" id="dlgFechar" aria-label="Fechar">✕</button></div>
+  <div class="dlg-b">
+    <div class="split">
+      <div>
+        <div class="grid" id="prodForm"></div>
+        <div class="note" id="prodNota" hidden></div>
+      </div>
+      <div>
+        <div class="kv" id="prodCusto"></div>
+        <div class="chips" id="prodPrecos"></div>
+      </div>
+    </div>
+  </div>
+  <div class="dlg-f">
+    <button class="btn danger" id="dlgExcluir">Excluir peça</button>
+    <div class="row"><button class="btn" id="dlgDuplicar">Duplicar</button><button class="btn primary" id="dlgSalvar">Salvar</button></div>
+  </div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script id="calc">
+/* ===== Núcleo de cálculo (mesma lógica da planilha) ===== */
+const BIG = 1e9;
+function padrao(){
+  return {
+    cfg:{energia:0.95,mao:25,falha:0.05,emb:2,imposto:0,margem:0.30,taxaDireta:0,gTroca:1,freteMl:20,manut:0.30},
+    filamentos:[{nome:"PLA",preco:110},{nome:"PLA Silk",preco:130},{nome:"PLA Matte",preco:120},{nome:"PETG",preco:115},{nome:"TPU",preco:170},{nome:"ABS",preco:100},{nome:"ASA",preco:140}],
+    impressoras:[
+      {nome:"Anycubic Kobra X",w:120,preco:3500,vida:5000},{nome:"Anycubic Kobra 3",w:110,preco:3000,vida:5000},
+      {nome:"Bambu Lab A1 mini",w:80,preco:2200,vida:5000},{nome:"Bambu Lab A1",w:95,preco:3200,vida:5000},
+      {nome:"Bambu Lab P1S",w:110,preco:5500,vida:5000},{nome:"Bambu Lab X1 Carbon",w:120,preco:9000,vida:5000},
+      {nome:"Creality Ender-3 V3",w:110,preco:1800,vida:5000},{nome:"Creality K1C",w:120,preco:3200,vida:5000},
+      {nome:"Prusa MK4S",w:90,preco:6000,vida:5000}],
+    taxas:taxasPadrao(),
+    produtos:[
+      {id:"ex1",nome:"Exemplo: chaveiro simples",imp:"Anycubic Kobra X",fil:"PLA",peso:8,trocas:0,purga:null,tempo:0.4,pos:2,insumos:0.5,emb:null,frete:null},
+      {id:"ex2",nome:"Exemplo: vaso decorativo",imp:"Anycubic Kobra X",fil:"PLA Silk",peso:120,trocas:0,purga:null,tempo:5,pos:5,insumos:0,emb:4,frete:null},
+      {id:"ex3",nome:"Exemplo: dragão articulado 4 cores",imp:"Anycubic Kobra X",fil:"PLA",peso:45,trocas:120,purga:null,tempo:3.5,pos:5,insumos:0,emb:null,frete:null}]
+  };
+}
+function taxasPadrao(){
+  return {
+    mlClassico:0.13, mlPremium:0.18, conferido:"08/12/2026", shCpf:false, shCpfValor:3,
+    ml:[{de:0,ate:12.49,fixo:0,extra:0.5,frete:false},{de:12.5,ate:18.99,fixo:6.25,extra:0,frete:false},
+        {de:19,ate:48.99,fixo:7.45,extra:0,frete:false},{de:49,ate:78.99,fixo:8.75,extra:0,frete:false},
+        {de:79,ate:999999,fixo:0,extra:0,frete:true}],
+    sh:[{de:0,ate:7.99,com:0.5,fixo:0},{de:8,ate:79.99,com:0.2,fixo:4.5},{de:80,ate:99.99,com:0.14,fixo:16},
+        {de:100,ate:199.99,com:0.14,fixo:20},{de:200,ate:999999,com:0.14,fixo:26}]
+  };
+}
+const n0 = v => (typeof v === "number" && isFinite(v)) ? v : 0;
+function custoPeca(p, s){
+  const c = s.cfg;
+  const fil = s.filamentos.find(f => f.nome === p.fil);
+  const imp = s.impressoras.find(i => i.nome === p.imp);
+  const purgaU = (p.purga === null || p.purga === undefined || p.purga === "") ? n0(p.trocas) * c.gTroca : n0(p.purga);
+  const mat = (n0(p.peso) + purgaU) / 1000 * (fil ? n0(fil.preco) : 0);
+  const ener = n0(p.tempo) * (imp ? n0(imp.w) : 0) / 1000 * c.energia;
+  const desg = n0(p.tempo) * ((imp && imp.vida > 0 ? imp.preco / imp.vida : 0) + c.manut);
+  const mo = n0(p.pos) / 60 * c.mao;
+  const falha = (mat + ener + desg) * c.falha / (1 - c.falha);
+  const emb = (p.emb === null || p.emb === undefined || p.emb === "") ? c.emb : n0(p.emb);
+  const insumos = n0(p.insumos);
+  return {purgaU, mat, ener, desg, mo, falha, emb, insumos, total: mat + ener + desg + mo + falha + emb + insumos};
+}
+function faixa(tab, preco){ let f = tab[0]; for (const t of tab) if (t.de <= preco) f = t; return f; }
+function taxaCanal(canal, preco, s, freteMl){
+  const t = s.taxas;
+  if (canal === "dir") return preco * s.cfg.taxaDireta;
+  if (canal === "mlc" || canal === "mlp"){
+    const com = canal === "mlc" ? t.mlClassico : t.mlPremium;
+    const f = faixa(t.ml, preco);
+    return preco * (com + f.extra) + f.fixo + (f.frete ? freteMl : 0);
+  }
+  const f = faixa(t.sh, preco);
+  return preco * f.com + f.fixo + (t.shCpf ? t.shCpfValor : 0);
+}
+function precoMinimo(canal, custo, s, freteMl){
+  const imp = s.cfg.imposto, m = s.cfg.margem, t = s.taxas;
+  if (canal === "dir"){
+    const den = 1 - s.cfg.taxaDireta - imp - m;
+    return den > 0 ? custo / den : null;
+  }
+  let melhor = BIG;
+  if (canal === "mlc" || canal === "mlp"){
+    const com = canal === "mlc" ? t.mlClassico : t.mlPremium;
+    for (const f of t.ml){
+      const den = 1 - com - f.extra - imp - m;
+      if (den <= 0) continue;
+      const p = Math.max((custo + f.fixo + (f.frete ? freteMl : 0)) / den, f.de);
+      if (p <= f.ate && p < melhor) melhor = p;
+    }
+  } else {
+    const extra = t.shCpf ? t.shCpfValor : 0;
+    for (const f of t.sh){
+      const den = 1 - f.com - imp - m;
+      if (den <= 0) continue;
+      const p = Math.max((custo + f.fixo + extra) / den, f.de);
+      if (p <= f.ate && p < melhor) melhor = p;
+    }
+  }
+  return melhor >= BIG ? null : melhor;
+}
+function resultado(canal, preco, custo, s, freteMl){
+  const taxas = taxaCanal(canal, preco, s, freteMl);
+  const imposto = preco * s.cfg.imposto;
+  const recebe = preco - taxas - imposto;
+  return {preco, taxas, imposto, recebe, lucro: recebe - custo, margem: preco > 0 ? (recebe - custo) / preco : 0};
+}
+function calcularPeca(p, s){
+  const c = custoPeca(p, s);
+  const frete = (p.frete === null || p.frete === undefined || p.frete === "") ? s.cfg.freteMl : n0(p.frete);
+  const canais = {};
+  for (const k of ["dir","mlc","mlp","sh"]){
+    const pm = precoMinimo(k, c.total, s, frete);
+    canais[k] = pm === null ? null : resultado(k, pm, c.total, s, frete);
+  }
+  return {custo:c, frete, canais};
+}
+
+/* ===== Leitura de G-code ===== */
+function lerTempo(txt){
+  let h = 0; const re = /(\d+(?:\.\d+)?)\s*([dhms])/g; let m;
+  while ((m = re.exec(txt))) h += (+m[1]) * ({d:24,h:1,m:1/60,s:1/3600})[m[2]];
+  return h;
+}
+function lerGcode(cabeca, cauda){
+  const txt = cabeca + "\n" + cauda;
+  const pega = re => { const m = txt.match(re); return m ? m[1].trim() : null; };
+  const out = {};
+  const total = pega(/;\s*total filament used \[g\]\s*[=:]\s*([\d.]+)/i) ?? pega(/;\s*total filament weight \[g\]\s*[=:]\s*([\d.]+)/i);
+  const porFil = pega(/;\s*filament used \[g\]\s*=\s*([^\n]+)/i);
+  const gramas = porFil ? porFil.split(",").map(x => parseFloat(x) || 0) : [];
+  out.peso = total !== null ? parseFloat(total) : (gramas.length ? gramas.reduce((a,b)=>a+b,0) : null);
+  const t = pega(/;\s*estimated printing time \(normal mode\)\s*=\s*([^\n]+)/i) ?? pega(/;\s*model printing time:\s*([^;\n]+)/i) ?? pega(/;\s*estimated printing time[^=]*=\s*([^\n]+)/i);
+  out.tempo = t ? lerTempo(t) : null;
+  const tipos = (pega(/;\s*filament_type\s*=\s*([^\n]+)/i) || "").split(/[;,]/).map(x => x.trim()).filter(Boolean);
+  const ids = (pega(/;\s*filament_settings_id\s*=\s*([^\n]+)/i) || "").split(";").map(x => x.replace(/"/g,"").trim());
+  let idx = 0; gramas.forEach((g,i) => { if (g > (gramas[idx] || 0)) idx = i; });
+  out.usados = gramas.filter(g => g > 0).length;
+  out.tipo = tipos[idx] || null;
+  out.tipoId = ids[idx] || "";
+  out.impressora = pega(/;\s*printer_model\s*=\s*([^\n]+)/i);
+  out.fatiador = pega(/;\s*generated by\s+([^\n]+?)(?: on |\n|$)/i);
+  const med = pega(/;\s*model_size\s*=\s*([\d.,\s]+)/i);
+  out.medidas = med ? med.split(",").map(x => Math.round(parseFloat(x))).filter(x => x > 0) : [];
+  if (out.medidas.length !== 3){ const z = pega(/;\s*max_z_height:\s*([\d.]+)/i); out.medidas = z ? [Math.round(parseFloat(z))] : []; }
+  out.suporte = pega(/;\s*enable_support\s*=\s*(\d)/i) === "1";
+  return out;
+}
+function nomeDoArquivo(nome){
+  return nome.replace(/\.(gcode|gco|bgcode|3mf)$/ig, "").replace(/\.(gcode|gco)$/ig, "")
+    .replace(/^\d{3,4}-\d{3,4}-/, "").replace(/_plate\(\d+\).*$/i, "").replace(/_PLA.*|_PETG.*/i, "")
+    .replace(/[+_]+/g, " ").trim() || "Peça importada";
+}
+function casarImpressora(modelo, lista){
+  if (!modelo) return null;
+  const m = modelo.toLowerCase();
+  const exato = lista.find(i => i.nome.toLowerCase() === m);
+  if (exato) return exato.nome;
+  const parcial = lista.find(i => i.nome.toLowerCase().includes(m) || m.includes(i.nome.toLowerCase()));
+  return parcial ? parcial.nome : null;
+}
+function casarFilamento(tipo, id, lista){
+  if (!tipo) return null;
+  const alvo = tipo.toLowerCase(), txt = (id || "").toLowerCase();
+  const vari = lista.filter(f => f.nome.toLowerCase().startsWith(alvo) && f.nome.toLowerCase() !== alvo)
+    .find(f => txt.includes(f.nome.toLowerCase().slice(alvo.length).trim()));
+  if (vari) return vari.nome;
+  const ex = lista.find(f => f.nome.toLowerCase() === alvo);
+  return ex ? ex.nome : null;
+}
+if (typeof module !== "undefined") module.exports = {padrao, custoPeca, precoMinimo, calcularPeca, resultado, lerGcode, lerTempo, nomeDoArquivo, casarImpressora, casarFilamento};
+</script>
+
+<script>
+/* ===== Estado e armazenamento ===== */
+const CHAVE = "ferramentas3d.calculadora.v1";
+let S;
+function carregar(){
+  try { const raw = localStorage.getItem(CHAVE); if (raw) { const d = JSON.parse(raw); const p = padrao(); S = {...p, ...d, cfg:{...p.cfg, ...d.cfg}, taxas:{...p.taxas, ...d.taxas}}; return; } } catch(e) {}
+  S = padrao();
+}
+let avisoFalha = false;
+function salvar(){
+  try { localStorage.setItem(CHAVE, JSON.stringify(S)); }
+  catch(e){ if (!avisoFalha){ toast("Não consegui salvar neste navegador: use Backup para não perder dados."); avisoFalha = true; } }
+}
+
+/* ===== Utilidades ===== */
+const $ = s => document.querySelector(s);
+const brl = v => (v === null || v === undefined || !isFinite(v)) ? "–" : v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const pct = v => isFinite(v) ? (v*100).toLocaleString("pt-BR",{maximumFractionDigits:1}) + "%" : "–";
+const num = (v, d=2) => (v === null || v === undefined || v === "") ? "" : (+v).toLocaleString("pt-BR",{maximumFractionDigits:d, useGrouping:false});
+function parseNum(txt){
+  if (txt === null || txt === undefined) return null;
+  let t = String(txt).trim().replace(/[R$\s%]/g, "");
+  if (t === "") return null;
+  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+  const v = parseFloat(t);
+  return isFinite(v) ? v : null;
+}
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 3200); }
+const CANAIS = [["dir","Venda direta","ch-dir"],["mlc","ML Clássico","ch-mlc"],["mlp","ML Premium","ch-mlp"],["sh","Shopee","ch-sh"]];
+
+/* ===== Abas ===== */
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll("main > section").forEach(sec => sec.hidden = sec.id !== "tab-" + b.dataset.tab);
+  render();
+});
+
+/* ===== Produtos ===== */
+function renderProdutos(){
+  $("#lblMargem").textContent = pct(S.cfg.margem);
+  const t = $("#tblProdutos");
+  if (!S.produtos.length){ t.innerHTML = `<tr><td class="empty">Nenhuma peça ainda. Arraste um G-code acima ou crie uma peça manual.</td></tr>`; $("#resumo").textContent = ""; return; }
+  let h = `<thead><tr><th>Peça</th><th>Material usado</th><th>Tempo</th><th class="ch-custo">Custo</th>` +
+    CANAIS.map(([k,n,cl]) => `<th class="${cl}">${n}<br>preço · lucro</th>`).join("") + `</tr></thead><tbody>`;
+  for (const p of S.produtos){
+    const r = calcularPeca(p, S);
+    h += `<tr class="click" data-id="${esc(p.id)}"><td class="name">${esc(p.nome)}</td><td>${num(n0(p.peso) + r.custo.purgaU,1)} g</td><td>${num(p.tempo,2)} h</td><td class="ch-custo big">${brl(r.custo.total)}</td>` +
+      CANAIS.map(([k,n,cl]) => { const c = r.canais[k]; return c ? `<td class="${cl}"><span class="big">${brl(c.preco)}</span> · ${brl(c.lucro)}</td>` : `<td class="${cl}">inviável</td>`; }).join("") + `</tr>`;
+  }
+  t.innerHTML = h + "</tbody>";
+  t.querySelectorAll("tr.click").forEach(tr => tr.onclick = () => abrirPeca(tr.dataset.id));
+  $("#resumo").textContent = `${S.produtos.length} peça(s) cadastrada(s). Taxas conferidas em ${S.taxas.conferido}.`;
+}
+
+/* formulário da peça */
+const CAMPOS = [
+  ["nome","Nome da peça","text"],["imp","Impressora","imp"],["fil","Filamento principal","fil"],
+  ["peso","Peso da peça (g)","n"],["trocas","Trocas de cor (nº)","n"],["purga","Purga + torre (g) · vazio = estimar","n"],
+  ["tempo","Tempo de impressão (h)","n"],["pos","Pós-processo (min)","n"],["insumos","Outros insumos (R$)","n"],
+  ["emb","Embalagem (R$) · vazio = padrão","n"],["frete","Frete ML acima de R$ 79 · vazio = padrão","n"]];
+let editando = null;
+function abrirPeca(id, base){
+  editando = base ? {...base} : {...S.produtos.find(p => p.id === id)};
+  const novo = !S.produtos.some(p => p.id === editando.id);
+  $("#dlgTitulo").textContent = novo ? "Nova peça" : "Editar peça";
+  $("#dlgExcluir").hidden = novo; $("#dlgDuplicar").hidden = novo;
+  const f = $("#prodForm");
+  f.innerHTML = CAMPOS.map(([k,l,tipo]) => {
+    if (tipo === "imp" || tipo === "fil"){
+      const lista = tipo === "imp" ? S.impressoras : S.filamentos;
+      const opts = lista.map(o => `<option ${o.nome === editando[k] ? "selected" : ""}>${esc(o.nome)}</option>`).join("");
+      return `<label class="f">${l}<select data-k="${k}">${editando[k] && !lista.some(o => o.nome === editando[k]) ? `<option selected>${esc(editando[k])}</option>` : ""}${opts}</select></label>`;
+    }
+    const v = tipo === "n" ? num(editando[k], 2) : esc(editando[k] ?? "");
+    return `<label class="f" ${k === "nome" ? 'style="grid-column:1/-1"' : ""}>${l}<input data-k="${k}" ${tipo === "n" ? 'inputmode="decimal"' : ""} value="${v}"></label>`;
+  }).join("");
+  f.querySelectorAll("[data-k]").forEach(el => el.oninput = el.onchange = () => {
+    const k = el.dataset.k;
+    editando[k] = (CAMPOS.find(c => c[0] === k)[2] === "n") ? parseNum(el.value) : el.value;
+    previa();
+  });
+  const nota = $("#prodNota");
+  nota.hidden = !editando._nota; nota.innerHTML = editando._nota || "";
+  previa();
+  $("#dlg").showModal();
+}
+function previa(){
+  const r = calcularPeca(editando, S), c = r.custo;
+  const linhas = [["Material (peça + purga " + num(c.purgaU,1) + " g)", c.mat],["Energia", c.ener],["Desgaste e manutenção", c.desg],
+    ["Mão de obra (pós-processo)", c.mo],["Falhas (" + pct(S.cfg.falha) + ")", c.falha],["Embalagem", c.emb],["Outros insumos", c.insumos]];
+  $("#prodCusto").innerHTML = linhas.map(([l,v]) => `<span>${l}</span><span>${brl(v)}</span>`).join("") +
+    `<span class="t">Custo total</span><span class="t">${brl(c.total)}</span>`;
+  $("#prodPrecos").innerHTML = CANAIS.map(([k,n,cl]) => { const x = r.canais[k];
+    return `<div class="chip ${cl}"><div class="l">${n}</div><div class="v">${x ? brl(x.preco) : "inviável"}</div><div class="s">${x ? "lucro " + brl(x.lucro) + " · taxas " + brl(x.taxas) : "margem alta demais"}</div></div>`; }).join("");
+}
+$("#dlgFechar").onclick = () => $("#dlg").close();
+$("#dlgSalvar").onclick = () => {
+  if (!editando.nome || !String(editando.nome).trim()) { toast("Dê um nome para a peça."); return; }
+  delete editando._nota;
+  const i = S.produtos.findIndex(p => p.id === editando.id);
+  if (i >= 0) S.produtos[i] = editando; else S.produtos.unshift(editando);
+  salvar(); $("#dlg").close(); render(); toast("Peça salva.");
+};
+$("#dlgExcluir").onclick = () => {
+  if (!confirm(`Excluir "${editando.nome}"?`)) return;
+  S.produtos = S.produtos.filter(p => p.id !== editando.id); salvar(); $("#dlg").close(); render(); toast("Peça excluída.");
+};
+$("#dlgDuplicar").onclick = () => { const c = {...editando, id: novoId(), nome: editando.nome + " (cópia)"}; $("#dlg").close(); abrirPeca(null, c); };
+const novoId = () => "p" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+$("#nova").onclick = () => abrirPeca(null, {id:novoId(), nome:"", imp:S.impressoras[0]?.nome, fil:S.filamentos[0]?.nome, peso:null, trocas:0, purga:null, tempo:null, pos:5, insumos:0, emb:null, frete:null});
+
+/* ===== Importação de G-code / 3MF ===== */
+const drop = $("#drop"), fileIn = $("#file");
+drop.onclick = () => fileIn.click();
+drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileIn.click(); } };
+["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => importar([...e.dataTransfer.files]));
+fileIn.onchange = () => { importar([...fileIn.files]); fileIn.value = ""; };
+
+async function textoGcode(file){
+  if (/\.3mf$/i.test(file.name)){
+    const ent = await gcodeDo3mf(file);
+    if (!ent) throw new Error("Este 3MF não tem G-code fatiado. No fatiador, fatie a placa e exporte o G-code (ou o arquivo .gcode.3mf).");
+    return {cabeca: ent.slice(0, 40000), cauda: ent.slice(-200000)};
+  }
+  const cabeca = await file.slice(0, 40000).text();
+  const cauda = await file.slice(Math.max(0, file.size - 200000)).text();
+  return {cabeca, cauda};
+}
+async function gcodeDo3mf(file){
+  const buf = new Uint8Array(await file.arrayBuffer()), dv = new DataView(buf.buffer);
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error("Arquivo 3MF inválido.");
+  let off = dv.getUint32(eocd + 16, true); const total = dv.getUint16(eocd + 10, true);
+  const dec = new TextDecoder();
+  for (let k = 0; k < total; k++){
+    const metodo = dv.getUint16(off + 10, true), tamC = dv.getUint32(off + 20, true);
+    const ln = dv.getUint16(off + 28, true), le = dv.getUint16(off + 30, true), lc = dv.getUint16(off + 32, true);
+    const local = dv.getUint32(off + 42, true);
+    const nome = dec.decode(buf.subarray(off + 46, off + 46 + ln));
+    off += 46 + ln + le + lc;
+    if (!/^Metadata\/plate_\d+\.gcode$/i.test(nome)) continue;
+    const ini = local + 30 + dv.getUint16(local + 26, true) + dv.getUint16(local + 28, true);
+    const dados = buf.subarray(ini, ini + tamC);
+    if (metodo === 0) return dec.decode(dados);
+    const stream = new Blob([dados]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return await new Response(stream).text();
+  }
+  return null;
+}
+async function importar(files){
+  for (const file of files){
+    try {
+      const {cabeca, cauda} = await textoGcode(file);
+      const g = lerGcode(cabeca, cauda);
+      if (g.peso === null && g.tempo === null) throw new Error("Não encontrei peso nem tempo neste arquivo. Ele foi gerado por um fatiador baseado em Orca/Bambu/PrusaSlicer?");
+      const imp = casarImpressora(g.impressora, S.impressoras);
+      const fil = casarFilamento(g.tipo, g.tipoId, S.filamentos);
+      const avisos = [];
+      avisos.push(`Importado de <b>${esc(file.name)}</b>${g.fatiador ? " (" + esc(g.fatiador) + ")" : ""}.`);
+      avisos.push("O peso lido é o <b>total de filamento</b>, que já inclui a purga e a torre: por isso a purga ficou em 0.");
+      if (g.usados > 1) avisos.push(`A peça usa ${g.usados} filamentos; o preço considerado é o do mais usado (${esc(g.tipo)}).`);
+      if (g.impressora && !imp) avisos.push(`Impressora "${esc(g.impressora)}" não cadastrada: cadastre em Configurações ou escolha outra.`);
+      if (g.tipo && !fil) avisos.push(`Filamento "${esc(g.tipo)}" não cadastrado: cadastre em Configurações.`);
+      if (g.suporte) avisos.push("Fatiado <b>com suporte</b>: lembre de contar o tempo de remoção no pós-processo.");
+      avisos.push("Confira e complete o pós-processo, os insumos e a embalagem antes de salvar.");
+      const tam = g.medidas.length === 3 ? ` (${g.medidas.join(" × ")} mm)` : g.medidas.length ? ` (${g.medidas[0]} mm de altura)` : "";
+      abrirPeca(null, {id:novoId(), nome:nomeDoArquivo(file.name) + tam, imp: imp || g.impressora || S.impressoras[0]?.nome,
+        fil: fil || g.tipo || S.filamentos[0]?.nome, peso: g.peso !== null ? Math.round(g.peso*100)/100 : null, trocas:0, purga:0,
+        tempo: g.tempo !== null ? Math.round(g.tempo*100)/100 : null, pos:5, insumos:0, emb:null, frete:null, _nota: avisos.join("<br>")});
+      return; // abre um arquivo por vez
+    } catch(e){ toast(e.message); }
+  }
+}
+
+/* ===== Simulador ===== */
+function renderSim(){
+  const sel = $("#simProd"), atual = sel.value;
+  sel.innerHTML = S.produtos.map(p => `<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join("");
+  if (atual && S.produtos.some(p => p.id === atual)) sel.value = atual;
+  const p = S.produtos.find(x => x.id === sel.value), t = $("#tblSim");
+  if (!p){ t.innerHTML = `<tr><td class="empty">Cadastre uma peça primeiro.</td></tr>`; return; }
+  const preco = parseNum($("#simPreco").value) || 0, r = calcularPeca(p, S);
+  t.innerHTML = `<thead><tr><th>Canal</th><th>Taxas</th><th>Imposto</th><th>Você recebe</th><th>Custo</th><th>Lucro</th><th>Margem</th></tr></thead><tbody>` +
+    CANAIS.map(([k,n,cl]) => { const x = resultado(k, preco, r.custo.total, S, r.frete);
+      return `<tr><td class="${cl} big">${n}</td><td>${brl(x.taxas)}</td><td>${brl(x.imposto)}</td><td>${brl(x.recebe)}</td><td>${brl(r.custo.total)}</td><td class="${x.lucro < 0 ? "neg" : "pos big"}">${brl(x.lucro)}</td><td>${pct(x.margem)}</td></tr>`; }).join("") +
+    `</tbody>`;
+}
+$("#simProd").onchange = renderSim; $("#simPreco").oninput = renderSim;
+
+/* ===== Configurações ===== */
+const CFG = [["energia","Tarifa de energia (R$/kWh)","brl","Conta de luz: valor total ÷ kWh."],["mao","Sua hora de trabalho (R$/h)","brl","Só para o pós-processo."],
+  ["falha","Taxa de falha (%)","pct","De cada 100 impressões, quantas falham."],["emb","Embalagem padrão (R$)","brl",""],
+  ["imposto","Imposto sobre a venda (%)","pct","MEI: deixe 0% (DAS fixo)."],["margem","Margem de lucro desejada (%)","pct","% do preço que sobra como lucro."],
+  ["taxaDireta","Taxa de pagamento na venda direta (%)","pct","Pix 0%; maquininha 1% a 5%."],["gTroca","Purga média por troca de cor (g)","n","Usado quando a purga fica vazia."],
+  ["freteMl","Frete ML acima de R$ 79 (R$)","brl","Simule no painel do ML."],["manut","Manutenção (R$ por hora impressa)","brl","Bicos, PEI, correias."]];
+const mostra = (v, t) => t === "pct" ? num(v*100, 2) : num(v, 2);
+const le = (txt, t) => { const v = parseNum(txt); return v === null ? null : (t === "pct" ? v/100 : v); };
+function renderCfg(){
+  $("#cfgForm").innerHTML = CFG.map(([k,l,t,h]) => `<label class="f">${l}<input data-c="${k}" data-t="${t}" inputmode="decimal" value="${mostra(S.cfg[k], t)}"><span class="hint" style="margin:0">${h}</span></label>`).join("");
+  $("#cfgForm").querySelectorAll("input").forEach(el => el.oninput = () => { const v = le(el.value, el.dataset.t); if (v !== null) { S.cfg[el.dataset.c] = v; salvar(); } });
+  tabelaEditavel("#tblFil", S.filamentos, [["nome","Tipo","text"],["preco","R$ por kg","n"]], "filamentos");
+  tabelaEditavel("#tblImp", S.impressoras, [["nome","Modelo","text"],["w","Potência média (W)","n"],["preco","Preço pago (R$)","n"],["vida","Vida útil (h)","n"]], "impressoras");
+}
+function tabelaEditavel(sel, lista, cols, nomeLista){
+  const t = $(sel);
+  t.innerHTML = `<thead><tr>${cols.map(c => `<th>${c[1]}</th>`).join("")}<th></th></tr></thead><tbody>` +
+    lista.map((o,i) => `<tr>${cols.map(([k,,tp]) => `<td><input data-i="${i}" data-k="${k}" data-t="${tp}" ${tp === "n" ? 'inputmode="decimal"' : ""} value="${tp === "n" ? num(o[k]) : esc(o[k])}"></td>`).join("")}<td><button class="btn danger" data-del="${i}" aria-label="Remover">✕</button></td></tr>`).join("") + `</tbody>`;
+  t.querySelectorAll("input").forEach(el => el.onchange = () => {
+    const o = lista[+el.dataset.i], k = el.dataset.k, antigo = o[k];
+    o[k] = el.dataset.t === "n" ? (parseNum(el.value) ?? 0) : el.value.trim();
+    if (k === "nome" && antigo !== o[k]) S.produtos.forEach(p => { if (nomeLista === "filamentos" && p.fil === antigo) p.fil = o[k]; if (nomeLista === "impressoras" && p.imp === antigo) p.imp = o[k]; });
+    salvar();
+  });
+  t.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { lista.splice(+b.dataset.del, 1); salvar(); renderCfg(); });
+}
+$("#addFil").onclick = () => { S.filamentos.push({nome:"Novo filamento", preco:0}); salvar(); renderCfg(); };
+$("#addImp").onclick = () => { S.impressoras.push({nome:"Minha impressora", w:100, preco:2000, vida:5000}); salvar(); renderCfg(); };
+
+/* ===== Taxas ===== */
+function renderTaxas(){
+  const T = S.taxas;
+  $("#mlCom").innerHTML = [["mlClassico","Comissão Clássico (%)"],["mlPremium","Comissão Premium (%)"]].map(([k,l]) =>
+    `<label class="f">${l}<input data-x="${k}" inputmode="decimal" value="${num(T[k]*100)}"></label>`).join("");
+  $("#mlCom").querySelectorAll("input").forEach(el => el.oninput = () => { const v = parseNum(el.value); if (v !== null) { T[el.dataset.x] = v/100; salvar(); } });
+  $("#shCpf").innerHTML = `<label class="f">Vendedor CPF com mais de 450 pedidos em 90 dias?<select id="cpfSel"><option value="0">Não</option><option value="1" ${T.shCpf ? "selected" : ""}>Sim</option></select></label>
+    <label class="f">Adicional por item (R$)<input id="cpfVal" inputmode="decimal" value="${num(T.shCpfValor)}"></label>`;
+  $("#cpfSel").onchange = e => { T.shCpf = e.target.value === "1"; salvar(); };
+  $("#cpfVal").oninput = e => { const v = parseNum(e.target.value); if (v !== null) { T.shCpfValor = v; salvar(); } };
+  faixas("#tblMl", T.ml, [["de","Preço de (R$)","n"],["ate","Preço até (R$)","n"],["fixo","Custo fixo (R$)","n"],["extra","% extra","p"],["frete","Soma frete?","b"]]);
+  faixas("#tblSh", T.sh, [["de","Preço de (R$)","n"],["ate","Preço até (R$)","n"],["com","Comissão (%)","p"],["fixo","Taxa fixa (R$)","n"]]);
+  $("#conferido").value = T.conferido;
+}
+function faixas(sel, lista, cols){
+  const t = $(sel);
+  t.innerHTML = `<thead><tr><th>Faixa</th>${cols.map(c => `<th>${c[1]}</th>`).join("")}</tr></thead><tbody>` +
+    lista.map((o,i) => `<tr><td>${i+1}</td>${cols.map(([k,,tp]) => tp === "b"
+      ? `<td><select data-i="${i}" data-k="${k}" data-t="b"><option value="0">Não</option><option value="1" ${o[k] ? "selected" : ""}>Sim</option></select></td>`
+      : `<td><input data-i="${i}" data-k="${k}" data-t="${tp}" inputmode="decimal" value="${tp === "p" ? num(o[k]*100) : num(o[k])}"></td>`).join("")}</tr>`).join("") + `</tbody>`;
+  t.querySelectorAll("[data-k]").forEach(el => el.onchange = el.oninput = () => {
+    const o = lista[+el.dataset.i], tp = el.dataset.t;
+    if (tp === "b") o[el.dataset.k] = el.value === "1";
+    else { const v = parseNum(el.value); if (v === null) return; o[el.dataset.k] = tp === "p" ? v/100 : v; }
+    salvar();
+  });
+}
+$("#conferido").oninput = e => { S.taxas.conferido = e.target.value; salvar(); };
+$("#resetTaxas").onclick = () => { if (confirm("Voltar todas as taxas para os valores padrão?")) { S.taxas = taxasPadrao(); salvar(); renderTaxas(); toast("Taxas restauradas."); } };
+
+/* ===== Backup ===== */
+function baixar(nome, conteudo, tipo){
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([conteudo], {type:tipo})); a.download = nome; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const hoje = () => new Date().toISOString().slice(0,10);
+$("#expJson").onclick = () => baixar(`calculadora3d-backup-${hoje()}.json`, JSON.stringify(S, null, 1), "application/json");
+$("#impJson").onclick = () => $("#fileJson").click();
+$("#fileJson").onchange = async e => {
+  try { const d = JSON.parse(await e.target.files[0].text()); if (!d.cfg || !Array.isArray(d.produtos)) throw 0;
+    if (!confirm("Substituir os dados atuais pelo backup?")) return;
+    const p = padrao(); S = {...p, ...d, cfg:{...p.cfg, ...d.cfg}, taxas:{...p.taxas, ...d.taxas}}; salvar(); render(); toast("Backup restaurado.");
+  } catch(_) { toast("Arquivo de backup inválido."); }
+  e.target.value = "";
+};
+$("#expCsv").onclick = () => {
+  const cab = ["Peça","Custo","Venda direta","ML Clássico","ML Premium","Shopee"];
+  const f = v => v === null || v === undefined ? "" : v.toFixed(2).replace(".", ",");
+  const linhas = S.produtos.map(p => { const r = calcularPeca(p, S); return [`"${String(p.nome).replace(/"/g,'""')}"`, f(r.custo.total), ...["dir","mlc","mlp","sh"].map(k => f(r.canais[k]?.preco))].join(";"); });
+  baixar(`tabela-de-precos-${hoje()}.csv`, "﻿" + [cab.join(";"), ...linhas].join("\r\n"), "text/csv");
+};
+$("#resetAll").onclick = () => { if (confirm("Apagar todas as peças e configurações? Isto não pode ser desfeito (a não ser que você tenha um backup).")) { S = padrao(); salvar(); render(); toast("Tudo apagado."); } };
+
+/* ===== Render ===== */
+function render(){
+  const aba = document.querySelector('nav button[aria-selected="true"]').dataset.tab;
+  if (aba === "produtos") renderProdutos();
+  if (aba === "simulador") renderSim();
+  if (aba === "config") renderCfg();
+  if (aba === "taxas") renderTaxas();
+}
+carregar(); render();
+</script>
+</body>
+</html>
