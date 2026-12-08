@@ -1,5 +1,6 @@
-/* Ferramentas 3D: cores, fonte e peças comuns a todas as páginas.
-   Escuro inspirado no Tokyo Night; claro para quem usa o sistema em modo claro.
+/* Imprimeria 3D: cores, fonte e peças comuns a todas as páginas.
+   Escuro inspirado no Tokyo Night; ciano e magenta vêm da logo (o I3 no cubo).
+   Claro para quem usa o sistema em modo claro.
    O tema segue o sistema, a não ser que a pessoa escolha no botão (data-theme). */
 /* Barlow (SIL OFL 1.1, fontes/OFL.txt), guardada no próprio site: nada é buscado fora */
 @font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url("fontes/barlow-400.woff2") format("woff2")}
@@ -8,8 +9,8 @@
 :root{
   --bg:#1a1b26; --surface:#1f2335; --raise:#24283b; --line:#2f3549; --line-strong:#3b4261;
   --ink:#c0caf5; --muted:#a9b1d6; --faint:#8a93bd;
-  --accent:#e0af68; --accent-text:#e0af68; --on-accent:#1a1b26;
-  --link:#7aa2f7; --ok:#9ece6a; --bad:#f7768e;
+  --accent:#2ac3de; --accent-text:#ff4d94; --on-accent:#1a1b26;
+  --link:#2ac3de; --ok:#9ece6a; --bad:#f7768e;
   --input:#16161e; --input-line:#3b4261;
   --c-dir:#9ece6a; --c-mlc:#7dcfff; --c-mlp:#bb9af7; --c-sh:#ff9e64;
   --font:"Barlow","Bahnschrift","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
@@ -18,8 +19,8 @@
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
   --bg:#eef0f5; --surface:#ffffff; --raise:#f6f7fb; --line:#d9dce7; --line-strong:#bfc4d6;
   --ink:#24283b; --muted:#454b66; --faint:#5c6385;
-  --accent:#e0af68; --accent-text:#8a5a0f; --on-accent:#1a1b26;
-  --link:#2e5cb8; --ok:#3d7a12; --bad:#c0304e;
+  --accent:#007197; --accent-text:#c4005e; --on-accent:#ffffff;
+  --link:#007197; --ok:#3d7a12; --bad:#c0304e;
   --input:#ffffff; --input-line:#bfc4d6;
   --c-dir:#4f8a10; --c-mlc:#0f7fa8; --c-mlp:#7a4fc4; --c-sh:#c25a12;
   color-scheme:light;
@@ -27,8 +28,8 @@
 :root[data-theme="light"]{
   --bg:#eef0f5; --surface:#ffffff; --raise:#f6f7fb; --line:#d9dce7; --line-strong:#bfc4d6;
   --ink:#24283b; --muted:#454b66; --faint:#5c6385;
-  --accent:#e0af68; --accent-text:#8a5a0f; --on-accent:#1a1b26;
-  --link:#2e5cb8; --ok:#3d7a12; --bad:#c0304e;
+  --accent:#007197; --accent-text:#c4005e; --on-accent:#ffffff;
+  --link:#007197; --ok:#3d7a12; --bad:#c0304e;
   --input:#ffffff; --input-line:#bfc4d6;
   --c-dir:#4f8a10; --c-mlc:#0f7fa8; --c-mlp:#7a4fc4; --c-sh:#c25a12;
   color-scheme:light;
@@ -42,7 +43,8 @@ h1,h2,h3{text-wrap:balance}
 
 /* topo fino: caminho do hub, título e o botão de tema */
 .topo{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--surface)}
-.topo .marca{color:var(--muted);text-decoration:none;font-weight:600;white-space:nowrap;flex-shrink:0}
+.topo .marca{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-weight:700;white-space:nowrap;flex-shrink:0}
+.topo .marca img{display:block}
 .topo .marca:hover{color:var(--ink)}
 .topo .sep{color:var(--faint)}
 .topo h1{font-size:17px;margin:0;font-weight:700}

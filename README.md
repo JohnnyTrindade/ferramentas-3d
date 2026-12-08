@@ -1,4 +1,4 @@
-# Ferramentas 3D
+# Imprimeria 3D · Ferramentas
 
 **Ferramentas gratuitas e de código aberto para quem imprime em 3D.** Sem cadastro, sem limite
 de uso. Tudo roda no navegador: seus arquivos não saem do seu computador.
@@ -28,4 +28,8 @@ O workflow `pagina.yml` roda os testes e publica `site/` no GitHub Pages a cada 
 
 ## Licença
 
-MIT. Projeto independente, sem ligação com fabricantes de impressoras ou marketplaces.
+O código é MIT. Projeto independente, sem ligação com fabricantes de impressoras ou marketplaces.
+
+O nome **Imprimeria 3D** e a logo (`site/marca/`, `site/favicon.ico` e `site/apple-touch-icon.png`)
+não fazem parte da licença MIT: são a marca do projeto. Se você reaproveitar o código, troque-os
+pelos seus. A fonte Barlow segue a licença SIL OFL 1.1 (`site/fontes/OFL.txt`).
